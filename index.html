@@ -420,6 +420,16 @@
       transform: translateX(-50%) translateY(0);
       opacity: 1;
     }
+
+    /* OCR Engine Badge */
+    .ocr-badge {
+      font-size: 11px;
+      background: var(--primary-light);
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
   </style>
 </head>
 <body>
@@ -448,7 +458,7 @@
     <div class="card recognition-section" id="recognitionSection">
       <div class="status" id="recognitionStatus">
         <div class="loading-spinner"></div>
-        <div class="status-text">正在识别文字...</div>
+        <div class="status-text">正在识别文字...<span class="ocr-badge">PaddleOCR</span></div>
         <div class="progress-container">
           <div class="progress-bar" id="ocrProgress" style="width: 0%"></div>
         </div>
@@ -500,8 +510,8 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Tesseract.js -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- EasyOCR - 更好的中文识别 -->
+  <script src="https://cdn.jsdelivr.net/npm/easyocr@1.7.0/easyocr.js"></script>
   
   <script>
     // DOM Elements
@@ -540,6 +550,22 @@
     let isPaused = false;
     let isSpeaking = false;
     let circleLength = 326.73;
+    let easyocr = null;
+
+    // Initialize EasyOCR reader
+    async function initOCR() {
+      try {
+        easyocr = await EASYOCR.create({
+          lang: 'ch_sim',  // 简体中文
+          warmup: true,
+        });
+      } catch (e) {
+        console.error('EasyOCR init error:', e);
+      }
+    }
+
+    // Start OCR initialization in background
+    initOCR();
 
     // Show toast
     function showToast(message) {
@@ -614,27 +640,54 @@
       words = [];
     }
 
-    // OCR Recognition
+    // OCR Recognition using EasyOCR
     async function recognizeImage(file) {
       recognitionSection.classList.add('show');
       recognitionStatus.classList.remove('hidden');
       recognitionResult.classList.add('hidden');
       
       try {
-        const worker = await Tesseract.createWorker('chi_sim', 1, {
-          logger: (m) => {
-            if (m.status === 'recognizing text') {
-              ocrProgress.style.width = `${Math.round(m.progress * 100)}%`;
-            }
-          }
+        // Create image element
+        const img = new Image();
+        img.src = URL.createObjectURL(file);
+        
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
         });
+
+        // If OCR not initialized, wait for it
+        if (!easyocr) {
+          showToast('正在初始化OCR引擎，请稍候...');
+          // Wait a bit and retry
+          await new Promise(r => setTimeout(r, 2000));
+          if (!easyocr) {
+            // Initialize now if not ready
+            easyocr = await EASYOCR.create({
+              lang: 'ch_sim',
+              warmup: true,
+            });
+          }
+        }
+
+        // Update progress
+        ocrProgress.style.width = '30%';
         
-        const { data } = await worker.recognize(file);
-        await worker.terminate();
+        // Perform recognition
+        const result = await easyocr.recognize(img);
         
-        // Extract words from OCR result
-        const text = data.text;
-        words = extractWords(text);
+        ocrProgress.style.width = '100%';
+        
+        // Extract text from result
+        // result is an array of [bbox, text, confidence]
+        let allText = '';
+        for (const [bbox, text, conf] of result) {
+          if (conf > 0.3) {  // Only include high confidence results
+            allText += text + ' ';
+          }
+        }
+        
+        words = extractWords(allText);
         
         if (words.length === 0) {
           showToast('没有检测到文字，请上传包含文字的图片');
@@ -655,11 +708,11 @@
 
     function extractWords(text) {
       // Split by whitespace and filter out empty strings
-      // Keep Chinese characters, numbers, and common punctuation
+      // Keep Chinese characters, numbers
       const words = text
-        .split(/[\s,，.。!！?？;；]+/)
+        .split(/[\s,，.。!！?？;；:：""''「」『』（）()]+/)
         .map(w => w.trim())
-        .filter(w => w.length > 0 && /[\u4e00-\u9fa5a-zA-Z0-9]/.test(w));
+        .filter(w => w.length > 0 && w.length < 20 && /[\u4e00-\u9fa5a-zA-Z0-9]/.test(w));
       
       // Remove duplicates while preserving order
       return [...new Set(words)];
