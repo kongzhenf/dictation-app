@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>中文听写助手</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #FF9A56;
+      --primary-light: #FFD093;
+      --accent: #6C5CE7;
+      --bg-start: #FFF8F0;
+      --bg-end: #FFE8D6;
+      --text: #4A4A4A;
+      --white: #FFFFFF;
+      --shadow: 0 4px 20px rgba(255, 154, 86, 0.2);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "PingFang SC", "微软雅黑", sans-serif;
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 20px;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #888;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Upload Area */
+    .upload-area {
+      border: 2px dashed var(--primary-light);
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-area:hover {
+      border-color: var(--primary);
+      background: rgba(255, 154, 86, 0.05);
+    }
+
+    .upload-area.dragover {
+      background: rgba(255, 154, 86, 0.1);
+      border-color: var(--primary);
+    }
+
+    .upload-area.has-image {
+      padding: 0;
+      border-style: solid;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .upload-text {
+      font-size: 16px;
+      color: #666;
+    }
+
+    .upload-hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 8px;
+    }
+
+    .upload-area img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+    }
+
+    .delete-image {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .upload-area.has-image:hover .delete-image {
+      opacity: 1;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    /* Status */
+    .status {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .status-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .status-text {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    /* Progress */
+    .progress-container {
+      background: #f0f0f0;
+      border-radius: 10px;
+      height: 8px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    /* Recognition Result */
+    .recognition-section {
+      display: none;
+    }
+
+    .recognition-section.show {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .word-list-container {
+      background: #f9f9f9;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 60px;
+    }
+
+    .word-list {
+      width: 100%;
+      min-height: 40px;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      line-height: 1.6;
+    }
+
+    /* Dictation Area */
+    .dictation-section {
+      display: none;
+      text-align: center;
+    }
+
+    .dictation-section.show {
+      display: block;
+    }
+
+    .dictation-progress {
+      font-size: 18px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .dictation-progress span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .countdown-circle {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+
+    .countdown-circle svg {
+      transform: rotate(-90deg);
+    }
+
+    .countdown-circle circle {
+      fill: none;
+      stroke-width: 8;
+    }
+
+    .countdown-bg {
+      stroke: #f0f0f0;
+    }
+
+    .countdown-progress {
+      stroke: var(--primary);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.1s linear;
+    }
+
+    .countdown-number {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .current-word {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      min-height: 60px;
+    }
+
+    .current-word.highlight {
+      animation: pulse 0.5s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .dictation-status {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .dictation-status.speaking {
+      color: var(--primary);
+    }
+
+    /* Complete */
+    .complete-section {
+      display: none;
+      text-align: center;
+    }
+
+    .complete-section.show {
+      display: block;
+    }
+
+    .complete-icon {
+      font-size: 80px;
+      margin-bottom: 16px;
+      animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .complete-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .complete-text {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Loading */
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #333;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>📝 中文听写助手</h1>
+      <p>上传图片，自动听写</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card" id="uploadCard">
+      <div class="upload-area" id="uploadArea">
+        <div id="uploadPlaceholder">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">点击上传图片</div>
+          <div class="upload-hint">支持拍照或从相册选择</div>
+        </div>
+        <img id="previewImage" src="" alt="预览">
+        <button class="delete-image" id="deleteBtn" type="button">✕</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+
+    <!-- Recognize Section -->
+    <div class="card recognition-section" id="recognitionSection">
+      <div class="status" id="recognitionStatus">
+        <div class="loading-spinner"></div>
+        <div class="status-text">正在识别文字...</div>
+        <div class="progress-container">
+          <div class="progress-bar" id="ocrProgress" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="recognitionResult" class="hidden">
+        <div class="section-title">📋 识别结果（可编辑）</div>
+        <div class="word-list-container">
+          <textarea class="word-list" id="wordList" rows="3" placeholder="请输入要听写的单词"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dictation Section -->
+    <div class="card dictation-section" id="dictationSection">
+      <div class="dictation-progress">
+        第 <span id="currentIndex">1</span> / <span id="totalWords">10</span> 个
+      </div>
+      <div class="countdown-circle">
+        <svg width="120" height="120">
+          <circle class="countdown-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="countdown-progress" id="countdownCircle" cx="60" cy="60" r="52" 
+            stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="countdown-number" id="countdownNumber">10</div>
+      </div>
+      <div class="current-word" id="currentWord">苹果</div>
+      <div class="dictation-status" id="dictationStatus">等待开始...</div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="pauseBtn">暂停</button>
+        <button class="btn btn-secondary" id="skipBtn">跳过</button>
+      </div>
+    </div>
+
+    <!-- Complete Section -->
+    <div class="card complete-section" id="completeSection">
+      <div class="complete-icon">🎉</div>
+      <div class="complete-title">听写完成！</div>
+      <div class="complete-text">太棒了，再来一次吧~</div>
+      <button class="btn btn-primary" id="restartBtn">再来一次</button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="card" id="actionCard">
+      <button class="btn btn-primary" id="startBtn" disabled>开始听写</button>
+      <button class="btn btn-secondary hidden" id="newImageBtn">更换图片</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Tesseract.js -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  
+  <script>
+    // DOM Elements
+    const uploadArea = document.getElementById('uploadArea');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const previewImage = document.getElementById('previewImage');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const fileInput = document.getElementById('fileInput');
+    const recognitionSection = document.getElementById('recognitionSection');
+    const recognitionStatus = document.getElementById('recognitionStatus');
+    const recognitionResult = document.getElementById('recognitionResult');
+    const ocrProgress = document.getElementById('ocrProgress');
+    const wordList = document.getElementById('wordList');
+    const dictationSection = document.getElementById('dictationSection');
+    const completeSection = document.getElementById('completeSection');
+    const currentIndexEl = document.getElementById('currentIndex');
+    const totalWordsEl = document.getElementById('totalWords');
+    const countdownNumber = document.getElementById('countdownNumber');
+    const countdownCircle = document.getElementById('countdownCircle');
+    const currentWordEl = document.getElementById('currentWord');
+    const dictationStatus = document.getElementById('dictationStatus');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const startBtn = document.getElementById('startBtn');
+    const newImageBtn = document.getElementById('newImageBtn');
+    const actionCard = document.getElementById('actionCard');
+    const toast = document.getElementById('toast');
+
+    // State
+    let currentImageFile = null;
+    let words = [];
+    let currentWordIndex = 0;
+    let countdown = 10;
+    let countdownTimer = null;
+    let isPaused = false;
+    let isSpeaking = false;
+    let circleLength = 326.73;
+
+    // Show toast
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Upload handlers
+    uploadArea.addEventListener('click', (e) => {
+      if (e.target !== deleteBtn) {
+        fileInput.click();
+      }
+    });
+
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        handleImageFile(file);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        handleImageFile(file);
+      }
+    });
+
+    deleteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetUpload();
+    });
+
+    function handleImageFile(file) {
+      currentImageFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        uploadArea.classList.add('has-image');
+        uploadPlaceholder.classList.add('hidden');
+        startBtn.disabled = false;
+        newImageBtn.classList.remove('hidden');
+        recognizeImage(file);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetUpload() {
+      currentImageFile = null;
+      previewImage.src = '';
+      uploadArea.classList.remove('has-image');
+      uploadPlaceholder.classList.remove('hidden');
+      fileInput.value = '';
+      startBtn.disabled = true;
+      newImageBtn.classList.add('hidden');
+      recognitionSection.classList.remove('show');
+      recognitionResult.classList.add('hidden');
+      dictationSection.classList.remove('show');
+      completeSection.classList.remove('show');
+      words = [];
+    }
+
+    // OCR Recognition
+    async function recognizeImage(file) {
+      recognitionSection.classList.add('show');
+      recognitionStatus.classList.remove('hidden');
+      recognitionResult.classList.add('hidden');
+      
+      try {
+        const worker = await Tesseract.createWorker('chi_sim', 1, {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              ocrProgress.style.width = `${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+        
+        const { data } = await worker.recognize(file);
+        await worker.terminate();
+        
+        // Extract words from OCR result
+        const text = data.text;
+        words = extractWords(text);
+        
+        if (words.length === 0) {
+          showToast('没有检测到文字，请上传包含文字的图片');
+          recognitionStatus.classList.add('hidden');
+          return;
+        }
+        
+        wordList.value = words.join(' ');
+        recognitionStatus.classList.add('hidden');
+        recognitionResult.classList.remove('hidden');
+        
+      } catch (error) {
+        console.error('OCR Error:', error);
+        showToast('识别失败，请尝试更清晰的照片');
+        recognitionStatus.classList.add('hidden');
+      }
+    }
+
+    function extractWords(text) {
+      // Split by whitespace and filter out empty strings
+      // Keep Chinese characters, numbers, and common punctuation
+      const words = text
+        .split(/[\s,，.。!！?？;；]+/)
+        .map(w => w.trim())
+        .filter(w => w.length > 0 && /[\u4e00-\u9fa5a-zA-Z0-9]/.test(w));
+      
+      // Remove duplicates while preserving order
+      return [...new Set(words)];
+    }
+
+    // Dictation
+    startBtn.addEventListener('click', startDictation);
+    newImageBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    function startDictation() {
+      // Get words from textarea
+      const text = wordList.value.trim();
+      if (!text) {
+        showToast('请先识别或输入要听写的单词');
+        return;
+      }
+      
+      words = extractWords(text);
+      if (words.length === 0) {
+        showToast('没有有效的单词');
+        return;
+      }
+      
+      currentWordIndex = 0;
+      isPaused = false;
+      pauseBtn.textContent = '暂停';
+      
+      dictationSection.classList.add('show');
+      completeSection.classList.remove('show');
+      actionCard.classList.add('hidden');
+      
+      totalWordsEl.textContent = words.length;
+      playCurrentWord();
+    }
+
+    function playCurrentWord() {
+      if (currentWordIndex >= words.length) {
+        finishDictation();
+        return;
+      }
+      
+      const word = words[currentWordIndex];
+      currentIndexEl.textContent = currentWordIndex + 1;
+      currentWordEl.textContent = word;
+      currentWordEl.classList.add('highlight');
+      setTimeout(() => currentWordEl.classList.remove('highlight'), 500);
+      
+      countdown = 10;
+      updateCountdown();
+      
+      // Speak the word
+      speakWord(word);
+    }
+
+    function speakWord(word) {
+      if (!('speechSynthesis' in window)) {
+        dictationStatus.textContent = '浏览器不支持语音功能';
+        return;
+      }
+      
+      isSpeaking = true;
+      dictationStatus.textContent = '🔊 正在朗读...';
+      dictationStatus.classList.add('speaking');
+      
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = 'zh-CN';
+      utterance.rate = 0.8;
+      
+      // Try to use a female Chinese voice
+      const voices = speechSynthesis.getVoices();
+      const chineseVoice = voices.find(v => v.lang.includes('zh') && v.name.includes('Female')) ||
+                          voices.find(v => v.lang.includes('zh'));
+      if (chineseVoice) {
+        utterance.voice = chineseVoice;
+      }
+      
+      utterance.onend = () => {
+        isSpeaking = false;
+        dictationStatus.textContent = '⏱️ 等待中...';
+        dictationStatus.classList.remove('speaking');
+        startCountdown();
+      };
+      
+      utterance.onerror = () => {
+        isSpeaking = false;
+        dictationStatus.textContent = '⏱️ 等待中...';
+        dictationStatus.classList.remove('speaking');
+        startCountdown();
+      };
+      
+      speechSynthesis.speak(utterance);
+    }
+
+    function startCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      
+      countdownTimer = setInterval(() => {
+        if (isPaused) return;
+        
+        countdown--;
+        updateCountdown();
+        
+        if (countdown <= 0) {
+          clearInterval(countdownTimer);
+          currentWordIndex++;
+          playCurrentWord();
+        }
+      }, 1000);
+    }
+
+    function updateCountdown() {
+      countdownNumber.textContent = countdown;
+      const progress = (10 - countdown) / 10;
+      countdownCircle.style.strokeDashoffset = circleLength * (1 - progress);
+    }
+
+    function finishDictation() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      speechSynthesis.cancel();
+      
+      dictationSection.classList.remove('show');
+      completeSection.classList.add('show');
+      actionCard.classList.remove('hidden');
+    }
+
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? '继续' : '暂停';
+      
+      if (isPaused) {
+        speechSynthesis.cancel();
+        dictationStatus.textContent = '⏸️ 已暂停';
+      } else {
+        dictationStatus.textContent = '⏱️ 等待中...';
+      }
+    });
+
+    skipBtn.addEventListener('click', () => {
+      if (countdownTimer) clearInterval(countdownTimer);
+      speechSynthesis.cancel();
+      currentWordIndex++;
+      playCurrentWord();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      completeSection.classList.remove('show');
+      startDictation();
+    });
+
+    // Load voices
+    if ('speechSynthesis' in window) {
+      speechSynthesis.getVoices();
+      speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+    }
+  </script>
+</body>
+</html>
