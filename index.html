@@ -2,314 +2,298 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>✏️ 听写助手</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>中文听写助手 📝</title>
   <style>
+    :root {
+      --primary: #FF9A56;
+      --primary-light: #FFD093;
+      --accent: #6C5CE7;
+      --bg-start: #FFF8F0;
+      --bg-end: #FFE8D6;
+      --text: #4A4A4A;
+      --white: #FFFFFF;
+      --radius: 20px;
+      --shadow: 0 4px 15px rgba(255, 154, 86, 0.15);
+    }
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    :root {
-      --primary: #FF7E5F;
-      --primary-light: #FFB88C;
-      --secondary: #7B68EE;
-      --bg: linear-gradient(135deg, #FFF5F0 0%, #FFF0F5 50%, #F5F0FF 100%);
-      --card-bg: rgba(255, 255, 255, 0.95);
-      --text: #2D3436;
-      --text-light: #636E72;
-      --shadow: 0 8px 32px rgba(255, 126, 95, 0.15);
-      --shadow-hover: 0 12px 40px rgba(255, 126, 95, 0.25);
-      --radius: 20px;
-      --radius-sm: 12px;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-      background: var(--bg);
+      font-family: system-ui, -apple-system, "PingFang SC", "微软雅黑", sans-serif;
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
       min-height: 100vh;
       color: var(--text);
-      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
     }
 
     .container {
+      width: 100%;
       max-width: 480px;
-      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
       padding: 20px;
-      min-height: 100vh;
+      box-shadow: var(--shadow);
+      animation: fadeInSlideUp 300ms ease-out;
+    }
+
+    @keyframes fadeInSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .screen {
       display: none;
-      animation: fadeIn 0.4s ease;
     }
 
     .screen.active {
       display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
-    @keyframes countdownRing {
-      from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: 283; }
+      animation: fadeInSlideUp 300ms ease-out;
     }
 
     /* Welcome Screen */
-    .welcome-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 40px 30px;
-      text-align: center;
-      margin-top: 60px;
-    }
-
-    .app-icon {
-      font-size: 80px;
-      margin-bottom: 20px;
-      animation: bounce 2s infinite;
-    }
-
-    .app-title {
-      font-size: 32px;
+    .welcome-title {
+      font-size: 28px;
       font-weight: 700;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+      color: var(--text);
     }
 
-    .app-subtitle {
-      font-size: 16px;
-      color: var(--text-light);
-      margin-bottom: 40px;
+    .welcome-subtitle {
+      font-size: 14px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 24px;
     }
 
     .upload-area {
-      border: 3px dashed var(--primary-light);
+      border: 2px dashed var(--primary);
       border-radius: var(--radius);
-      padding: 50px 30px;
+      padding: 40px 20px;
+      text-align: center;
       cursor: pointer;
-      transition: all 0.3s ease;
-      background: rgba(255, 126, 95, 0.05);
+      transition: all 200ms ease;
+      background: linear-gradient(135deg, rgba(255,154,86,0.05) 0%, rgba(255,208,147,0.1) 100%);
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
     }
 
-    .upload-area:hover, .upload-area:active {
-      border-color: var(--primary);
-      background: rgba(255, 126, 95, 0.1);
-      transform: scale(1.02);
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(108,92,231,0.05) 0%, rgba(108,92,231,0.1) 100%);
+    }
+
+    .upload-area:active {
+      transform: scale(0.98);
     }
 
     .upload-icon {
-      font-size: 60px;
-      margin-bottom: 16px;
+      font-size: 48px;
     }
 
     .upload-text {
-      font-size: 18px;
+      font-size: 16px;
       color: var(--text);
-      margin-bottom: 8px;
     }
 
     .upload-hint {
-      font-size: 14px;
-      color: var(--text-light);
+      font-size: 12px;
+      color: #999;
     }
 
-    .file-input {
+    .image-preview {
+      width: 100%;
+      max-height: 300px;
+      border-radius: 12px;
+      object-fit: contain;
+      margin-top: 16px;
       display: none;
     }
 
-    .sample-btn {
-      margin-top: 24px;
-      padding: 14px 28px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white;
+    .image-preview.visible {
+      display: block;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: 12px;
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(255, 126, 95, 0.3);
+      transition: all 150ms ease;
+      min-height: 44px;
+      min-width: 44px;
+      font-family: inherit;
     }
 
-    .sample-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(255, 126, 95, 0.4);
+    .btn:active {
+      transform: scale(0.95);
     }
 
-    /* Processing Screen */
-    .processing-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 50px 30px;
-      text-align: center;
-      margin-top: 80px;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: var(--white);
+      width: 100%;
     }
 
-    .processing-icon {
-      font-size: 70px;
-      margin-bottom: 24px;
-      animation: pulse 1.5s infinite;
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--accent) 0%, #8B7CF7 100%);
+      color: var(--white);
+      width: 100%;
     }
 
-    .processing-title {
-      font-size: 24px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .processing-status {
-      font-size: 16px;
-      color: var(--text-light);
-      margin-bottom: 30px;
-    }
-
-    .progress-container {
-      background: #f0f0f0;
-      border-radius: 10px;
-      height: 12px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--primary-light));
-      border-radius: 10px;
-      transition: width 0.3s ease;
-      width: 0%;
-    }
-
-    .progress-text {
-      font-size: 18px;
-      font-weight: 600;
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
       color: var(--primary);
     }
 
-    /* Edit Screen */
-    .edit-header {
-      text-align: center;
-      margin-bottom: 24px;
-      margin-top: 20px;
-    }
-
-    .edit-title {
-      font-size: 26px;
-      font-weight: 700;
+    .btn-ghost {
+      background: rgba(255,154,86,0.1);
       color: var(--text);
-      margin-bottom: 8px;
     }
 
-    .edit-subtitle {
-      font-size: 14px;
-      color: var(--text-light);
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
     }
 
-    .word-count-badge {
-      display: inline-block;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white;
-      padding: 6px 16px;
-      border-radius: 20px;
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 20px;
+    }
+
+    /* Processing Screen */
+    .processing-content {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255,154,86,0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    .processing-text {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .processing-hint {
       font-size: 14px;
+      color: #999;
+    }
+
+    /* Edit Screen */
+    .edit-title {
+      font-size: 20px;
       font-weight: 600;
-      margin-top: 12px;
-    }
-
-    .words-container {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      min-height: 300px;
-      max-height: 50vh;
-      overflow-y: auto;
+      text-align: center;
       margin-bottom: 20px;
     }
 
-    .words-container::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .words-container::-webkit-scrollbar-thumb {
-      background: var(--primary-light);
-      border-radius: 3px;
+    .words-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      padding: 16px;
+      background: #f9f9f9;
+      border-radius: 12px;
     }
 
     .word-chip {
       display: inline-flex;
       align-items: center;
-      background: linear-gradient(135deg, #FFF0EB, #FFF5F0);
-      border: 2px solid var(--primary-light);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin: 6px;
-      font-size: 18px;
+      gap: 6px;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: var(--white);
+      border-radius: 20px;
+      font-size: 16px;
       font-weight: 500;
-      cursor: default;
-      transition: all 0.2s ease;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .word-chip:hover {
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(255, 126, 95, 0.2);
-    }
-
-    .word-chip input {
-      border: none;
-      background: transparent;
-      font-size: 18px;
-      font-weight: 500;
-      width: 80px;
-      text-align: center;
-      outline: none;
-      color: var(--text);
+      animation: fadeIn 200ms ease;
     }
 
     .word-chip .delete-btn {
-      margin-left: 8px;
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: var(--primary);
-      color: white;
+      background: rgba(255,255,255,0.3);
       border: none;
-      font-size: 16px;
+      color: var(--white);
+      font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
-      line-height: 1;
+      transition: background 150ms;
     }
 
     .word-chip .delete-btn:hover {
-      background: #e55a4a;
-      transform: scale(1.1);
+      background: rgba(255,255,255,0.5);
     }
 
-    .add-word-section {
+    .word-chip .edit-input {
+      width: 60px;
+      border: none;
+      background: transparent;
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .add-word-container {
       display: flex;
       gap: 10px;
       margin-bottom: 20px;
@@ -317,318 +301,247 @@
 
     .add-word-input {
       flex: 1;
-      padding: 14px 18px;
-      border: 2px solid var(--primary-light);
-      border-radius: var(--radius-sm);
-      font-size: 18px;
-      outline: none;
-      transition: border-color 0.3s ease;
-      background: white;
+      padding: 12px 16px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 200ms;
+      min-height: 44px;
     }
 
     .add-word-input:focus {
+      outline: none;
       border-color: var(--primary);
     }
 
     .add-word-btn {
-      padding: 14px 24px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
       border: none;
-      border-radius: var(--radius-sm);
-      font-size: 16px;
-      font-weight: 600;
+      color: var(--white);
+      font-size: 24px;
       cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .add-word-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(255, 126, 95, 0.3);
-    }
-
-    .action-buttons {
-      display: flex;
-      gap: 12px;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 16px 20px;
-      border: none;
-      border-radius: var(--radius-sm);
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
+      transition: transform 150ms;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white;
-      box-shadow: 0 4px 15px rgba(255, 126, 95, 0.3);
+    .add-word-btn:active {
+      transform: scale(0.95);
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(255, 126, 95, 0.4);
-    }
-
-    .btn-secondary {
-      background: linear-gradient(135deg, var(--secondary), #9B8FFF);
-      color: white;
-      box-shadow: 0 4px 15px rgba(123, 104, 238, 0.3);
-    }
-
-    .btn-secondary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(123, 104, 238, 0.4);
+    .words-count {
+      text-align: center;
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 16px;
     }
 
     /* Dictation Screen */
     .dictation-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
-      margin-top: 20px;
-    }
-
-    .back-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--card-bg);
-      box-shadow: var(--shadow);
-      border: none;
-      font-size: 20px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease;
-    }
-
-    .back-btn:hover {
-      transform: scale(1.1);
-    }
-
-    .dictation-progress-text {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-light);
-    }
-
-    .dictation-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 40px 30px;
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
-    .dictation-word {
-      font-size: 64px;
+    .dictation-progress {
+      font-size: 16px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .dictation-word-display {
+      font-size: 56px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 30px;
-      min-height: 90px;
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, rgba(255,154,86,0.1) 0%, rgba(255,208,147,0.1) 100%);
+      border-radius: 16px;
+      margin-bottom: 24px;
+      min-height: 160px;
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.5s ease;
+      animation: fadeIn 300ms ease;
     }
 
-    .countdown-container {
+    .timer-container {
       position: relative;
       width: 120px;
       height: 120px;
-      margin: 0 auto;
+      margin: 0 auto 24px;
     }
 
-    .countdown-ring {
+    .timer-svg {
       transform: rotate(-90deg);
+      width: 120px;
+      height: 120px;
     }
 
-    .countdown-ring-bg {
+    .timer-bg {
       fill: none;
-      stroke: #f0f0f0;
+      stroke: #eee;
       stroke-width: 8;
     }
 
-    .countdown-ring-progress {
+    .timer-progress {
       fill: none;
-      stroke: url(#gradient);
+      stroke: var(--primary);
       stroke-width: 8;
       stroke-linecap: round;
-      stroke-dasharray: 283;
-      stroke-dashoffset: 0;
       transition: stroke-dashoffset 1s linear;
     }
 
-    .countdown-number {
+    .timer-progress.accent {
+      stroke: var(--accent);
+    }
+
+    .timer-text {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       font-size: 36px;
       font-weight: 700;
-      color: var(--primary);
-    }
-
-    .dictation-status {
-      font-size: 16px;
-      color: var(--text-light);
-      margin-top: 20px;
-    }
-
-    .dictation-progress-bar {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 16px 20px;
-      margin-bottom: 24px;
-    }
-
-    .dictation-progress-track {
-      background: #f0f0f0;
-      border-radius: 8px;
-      height: 8px;
-      overflow: hidden;
-    }
-
-    .dictation-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--primary-light));
-      border-radius: 8px;
-      transition: width 0.3s ease;
+      color: var(--text);
     }
 
     .dictation-controls {
       display: flex;
+      justify-content: center;
       gap: 12px;
-      justify-content: center;
+      flex-wrap: wrap;
     }
 
-    .control-btn {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      border: none;
-      font-size: 24px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
+    .status-badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 16px;
     }
 
-    .control-btn.primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: white;
-      box-shadow: 0 4px 15px rgba(255, 126, 95, 0.4);
-      width: 70px;
-      height: 70px;
-      font-size: 28px;
+    .status-badge.paused {
+      background: rgba(255,154,86,0.2);
+      color: var(--primary);
     }
 
-    .control-btn.secondary {
-      background: var(--card-bg);
-      box-shadow: var(--shadow);
+    .status-badge.playing {
+      background: rgba(108,92,231,0.2);
+      color: var(--accent);
     }
 
-    .control-btn:hover {
-      transform: scale(1.1);
-    }
-
-    .control-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Completion Screen */
-    .completion-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 50px 30px;
+    /* Complete Screen */
+    .complete-content {
       text-align: center;
-      margin-top: 60px;
+      padding: 20px;
     }
 
-    .completion-icon {
+    .complete-icon {
       font-size: 80px;
-      margin-bottom: 24px;
-      animation: pulse 1s infinite;
+      margin-bottom: 20px;
+      animation: fadeIn 500ms ease;
     }
 
-    .completion-title {
-      font-size: 28px;
+    .complete-title {
+      font-size: 24px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
-    .completion-stats {
-      font-size: 18px;
-      color: var(--text-light);
-      margin-bottom: 30px;
-    }
-
-    .completion-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-light);
-    }
-
-    .empty-state-icon {
-      font-size: 50px;
-      margin-bottom: 16px;
-      opacity: 0.5;
-    }
-
-    .empty-state-text {
+    .complete-subtitle {
       font-size: 16px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-item {
+      background: linear-gradient(135deg, rgba(255,154,86,0.1) 0%, rgba(255,208,147,0.1) 100%);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #333;
+      color: var(--white);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      z-index: 1000;
+      transition: transform 300ms ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Camera capture */
+    #cameraInput {
+      display: none;
+    }
+
+    #fileInput {
+      display: none;
     }
 
     /* Responsive */
-    @media (max-width: 360px) {
-      .container {
-        padding: 15px;
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
       }
-      
-      .dictation-word {
-        font-size: 52px;
-      }
-      
-      .word-chip {
-        font-size: 16px;
-        padding: 8px 12px;
-      }
-    }
 
-    /* Preview Image */
-    .preview-container {
-      margin: 20px 0;
-      text-align: center;
-    }
+      .card {
+        padding: 16px;
+      }
 
-    .preview-image {
-      max-width: 100%;
-      max-height: 200px;
-      border-radius: var(--radius-sm);
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      .welcome-title {
+        font-size: 24px;
+      }
+
+      .dictation-word-display {
+        font-size: 48px;
+        padding: 30px 16px;
+      }
     }
   </style>
 </head>
@@ -636,593 +549,658 @@
   <div class="container">
     <!-- Welcome Screen -->
     <div id="welcomeScreen" class="screen active">
-      <div class="welcome-card">
-        <div class="app-icon">✏️</div>
-        <h1 class="app-title">听写助手</h1>
-        <p class="app-subtitle">拍照上传，智能听写</p>
+      <div class="card">
+        <h1 class="welcome-title">中文听写助手 📝</h1>
+        <p class="welcome-subtitle">拍照或上传图片，让AI帮你识别词语</p>
         
         <div class="upload-area" id="uploadArea">
           <div class="upload-icon">📷</div>
           <div class="upload-text">点击上传图片</div>
           <div class="upload-hint">支持拍照或从相册选择</div>
         </div>
-        <input type="file" id="fileInput" class="file-input" accept="image/*" capture="environment">
         
-        <button class="sample-btn" id="sampleBtn">📝 体验示例听写</button>
+        <input type="file" id="fileInput" accept="image/*" capture="environment">
+        <input type="file" id="cameraInput" accept="image/*">
+        
+        <img id="imagePreview" class="image-preview" alt="图片预览">
+        
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="sampleWordsBtn">使用示例词语</button>
+        </div>
       </div>
     </div>
 
     <!-- Processing Screen -->
     <div id="processingScreen" class="screen">
-      <div class="processing-card">
-        <div class="processing-icon">🔍</div>
-        <h2 class="processing-title">正在识别文字...</h2>
-        <p class="processing-status" id="processingStatus">准备中</p>
-        <div class="progress-container">
-          <div class="progress-bar" id="progressBar"></div>
+      <div class="card">
+        <div class="processing-content">
+          <div class="spinner"></div>
+          <div class="processing-text">正在识别文字...</div>
+          <div class="processing-hint">请稍候，预计需要10-20秒</div>
         </div>
-        <div class="progress-text" id="progressText">0%</div>
       </div>
     </div>
 
     <!-- Edit Screen -->
     <div id="editScreen" class="screen">
-      <div class="edit-header">
-        <h1 class="edit-title">📝 识别结果</h1>
-        <p class="edit-subtitle">点击词语可编辑，删除不认识的词</p>
-        <span class="word-count-badge" id="wordCountBadge">0 个词语</span>
-      </div>
-      
-      <div class="preview-container" id="previewContainer" style="display:none;">
-        <img id="previewImage" class="preview-image" alt="预览">
-      </div>
-      
-      <div class="words-container" id="wordsContainer">
-        <div class="empty-state">
-          <div class="empty-state-icon">📭</div>
-          <div class="empty-state-text">还没有词语</div>
+      <div class="card">
+        <h2 class="edit-title">识别到的词语 ✏️</h2>
+        
+        <div class="words-container" id="wordsContainer"></div>
+        
+        <div class="add-word-container">
+          <input type="text" class="add-word-input" id="addWordInput" placeholder="添加自定义词语" maxlength="10">
+          <button class="add-word-btn" id="addWordBtn">+</button>
         </div>
-      </div>
-      
-      <div class="add-word-section">
-        <input type="text" class="add-word-input" id="addWordInput" placeholder="添加词语...">
-        <button class="add-word-btn" id="addWordBtn">添加</button>
-      </div>
-      
-      <div class="action-buttons">
-        <button class="btn btn-secondary" id="backToUploadBtn">← 重新上传</button>
-        <button class="btn btn-primary" id="startDictationBtn">开始听写 →</button>
+        
+        <div class="words-count" id="wordsCount">共 0 个词语</div>
+        
+        <button class="btn btn-primary" id="startDictationBtn">开始听写 🎧</button>
+        
+        <div class="btn-group">
+          <button class="btn btn-outline" id="backToUploadBtn">重新上传</button>
+        </div>
       </div>
     </div>
 
     <!-- Dictation Screen -->
     <div id="dictationScreen" class="screen">
-      <div class="dictation-header">
-        <button class="back-btn" id="dictationBackBtn">←</button>
-        <span class="dictation-progress-text" id="dictationProgressText">1 / 10</span>
-      </div>
-      
-      <div class="dictation-card">
-        <div class="dictation-word" id="dictationWord">词</div>
+      <div class="card">
+        <div class="dictation-header">
+          <div id="statusBadge" class="status-badge playing">
+            <span>🔊</span>
+            <span id="statusText">播放中</span>
+          </div>
+          <div class="dictation-progress" id="dictationProgress">第 1 / 10 个</div>
+        </div>
         
-        <div class="countdown-container" id="countdownContainer">
-          <svg class="countdown-ring" width="120" height="120" viewBox="0 0 120 120">
-            <defs>
-              <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" style="stop-color:#FF7E5F"/>
-                <stop offset="100%" style="stop-color:#FFB88C"/>
-              </linearGradient>
-            </defs>
-            <circle class="countdown-ring-bg" cx="60" cy="60" r="45"/>
-            <circle class="countdown-ring-progress" id="countdownRing" cx="60" cy="60" r="45"/>
+        <div class="dictation-word-display" id="wordDisplay">词</div>
+        
+        <div class="timer-container">
+          <svg class="timer-svg" viewBox="0 0 120 120">
+            <circle class="timer-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="timer-progress" id="timerProgress" cx="60" cy="60" r="52" 
+                    stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
           </svg>
-          <div class="countdown-number" id="countdownNumber">10</div>
+          <div class="timer-text" id="timerText">10</div>
         </div>
         
-        <p class="dictation-status" id="dictationStatus">等待开始...</p>
-      </div>
-      
-      <div class="dictation-progress-bar">
-        <div class="dictation-progress-track">
-          <div class="dictation-progress-fill" id="dictationProgressFill"></div>
+        <div class="dictation-controls">
+          <button class="btn btn-ghost btn-icon" id="repeatBtn" title="重复朗读">🔄</button>
+          <button class="btn btn-primary" id="pauseResumeBtn">⏸️ 暂停</button>
+          <button class="btn btn-outline btn-icon" id="skipBtn" title="跳过">⏭️</button>
         </div>
-      </div>
-      
-      <div class="dictation-controls">
-        <button class="control-btn secondary" id="restartBtn" title="重新开始">⟲</button>
-        <button class="control-btn primary" id="playPauseBtn">⏸</button>
-        <button class="control-btn secondary" id="speakBtn" title="再读一遍">🔊</button>
+        
+        <div class="btn-group" style="margin-top: 20px;">
+          <button class="btn btn-outline" id="endDictationBtn">结束听写</button>
+        </div>
       </div>
     </div>
 
-    <!-- Completion Screen -->
-    <div id="completionScreen" class="screen">
-      <div class="completion-card">
-        <div class="completion-icon">🎉</div>
-        <h2 class="completion-title">听写完成！</h2>
-        <p class="completion-stats" id="completionStats">共 10 个词语</p>
-        <div class="completion-buttons">
-          <button class="btn btn-primary" id="restartDictationBtn">🔄 再听写一遍</button>
-          <button class="btn btn-secondary" id="editWordsBtn">✏️ 修改词语</button>
-          <button class="btn btn-secondary" id="newImageBtn">📷 重新上传图片</button>
+    <!-- Complete Screen -->
+    <div id="completeScreen" class="screen">
+      <div class="card">
+        <div class="complete-content">
+          <div class="complete-icon">🎉</div>
+          <h2 class="complete-title">听写完成！</h2>
+          <p class="complete-subtitle">太棒了，你完成了所有词语的听写</p>
+          
+          <div class="stats-container">
+            <div class="stat-item">
+              <div class="stat-value" id="totalWords">10</div>
+              <div class="stat-label">词语总数</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="timeSpent">2:30</div>
+              <div class="stat-label">用时</div>
+            </div>
+          </div>
+          
+          <div class="btn-group">
+            <button class="btn btn-primary" id="restartDictationBtn">再听写一次 🔄</button>
+            <button class="btn btn-secondary" id="editWordsBtn">修改词语 ✏️</button>
+            <button class="btn btn-outline" id="newUploadBtn">重新上传 📷</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Tesseract.js v5 -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- CDN Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+  <script async src="https://docs.opencv.org/4.8.0/opencv.js" type="text/javascript"></script>
+  <script type="module">
+    import * as Paddle from "https://cdn.jsdelivr.net/npm/esearch-ocr@5.1.5/dist/esearch-ocr.js";
+    window.Paddle = Paddle;
+  </script>
+
   <script>
-    // App State
+    // ==================== State Management ====================
     const state = {
+      currentScreen: 'welcome',
       words: [],
-      currentIndex: 0,
-      isPlaying: false,
+      currentWordIndex: 0,
       isPaused: false,
-      countdownInterval: null,
-      chineseVoice: null
+      isSpeaking: false,
+      timerInterval: null,
+      countdown: 10,
+      startTime: null,
+      isPaddleReady: false,
+      cv: null,
+      ort: null
     };
 
-    // DOM Elements
+    // ==================== DOM Elements ====================
     const screens = {
       welcome: document.getElementById('welcomeScreen'),
       processing: document.getElementById('processingScreen'),
       edit: document.getElementById('editScreen'),
       dictation: document.getElementById('dictationScreen'),
-      completion: document.getElementById('completionScreen')
+      complete: document.getElementById('completeScreen')
     };
 
     const elements = {
       uploadArea: document.getElementById('uploadArea'),
       fileInput: document.getElementById('fileInput'),
-      sampleBtn: document.getElementById('sampleBtn'),
-      progressBar: document.getElementById('progressBar'),
-      progressText: document.getElementById('progressText'),
-      processingStatus: document.getElementById('processingStatus'),
+      cameraInput: document.getElementById('cameraInput'),
+      imagePreview: document.getElementById('imagePreview'),
+      sampleWordsBtn: document.getElementById('sampleWordsBtn'),
       wordsContainer: document.getElementById('wordsContainer'),
-      wordCountBadge: document.getElementById('wordCountBadge'),
       addWordInput: document.getElementById('addWordInput'),
       addWordBtn: document.getElementById('addWordBtn'),
-      backToUploadBtn: document.getElementById('backToUploadBtn'),
+      wordsCount: document.getElementById('wordsCount'),
       startDictationBtn: document.getElementById('startDictationBtn'),
-      previewContainer: document.getElementById('previewContainer'),
-      previewImage: document.getElementById('previewImage'),
-      dictationWord: document.getElementById('dictationWord'),
-      dictationProgressText: document.getElementById('dictationProgressText'),
-      dictationProgressFill: document.getElementById('dictationProgressFill'),
-      dictationStatus: document.getElementById('dictationStatus'),
-      countdownNumber: document.getElementById('countdownNumber'),
-      countdownRing: document.getElementById('countdownRing'),
-      playPauseBtn: document.getElementById('playPauseBtn'),
-      restartBtn: document.getElementById('restartBtn'),
-      speakBtn: document.getElementById('speakBtn'),
-      dictationBackBtn: document.getElementById('dictationBackBtn'),
-      completionStats: document.getElementById('completionStats'),
+      backToUploadBtn: document.getElementById('backToUploadBtn'),
+      statusBadge: document.getElementById('statusBadge'),
+      statusText: document.getElementById('statusText'),
+      dictationProgress: document.getElementById('dictationProgress'),
+      wordDisplay: document.getElementById('wordDisplay'),
+      timerProgress: document.getElementById('timerProgress'),
+      timerText: document.getElementById('timerText'),
+      repeatBtn: document.getElementById('repeatBtn'),
+      pauseResumeBtn: document.getElementById('pauseResumeBtn'),
+      skipBtn: document.getElementById('skipBtn'),
+      endDictationBtn: document.getElementById('endDictationBtn'),
+      totalWords: document.getElementById('totalWords'),
+      timeSpent: document.getElementById('timeSpent'),
       restartDictationBtn: document.getElementById('restartDictationBtn'),
       editWordsBtn: document.getElementById('editWordsBtn'),
-      newImageBtn: document.getElementById('newImageBtn')
+      newUploadBtn: document.getElementById('newUploadBtn'),
+      toast: document.getElementById('toast')
     };
 
-    // Screen Navigation
+    // ==================== Utility Functions ====================
     function showScreen(screenName) {
-      Object.values(screens).forEach(s => s.classList.remove('active'));
+      Object.values(screens).forEach(screen => screen.classList.remove('active'));
       screens[screenName].classList.add('active');
+      state.currentScreen = screenName;
     }
 
-    // Initialize Chinese TTS Voice
-    function initVoice() {
-      const voices = speechSynthesis.getVoices();
-      state.chineseVoice = voices.find(v => v.lang.includes('zh')) || 
-                           voices.find(v => v.lang.includes('CN')) ||
-                           voices.find(v => v.name.includes('Chinese'));
-      if (!state.chineseVoice) {
-        speechSynthesis.onvoiceschanged = () => {
-          state.chineseVoice = speechSynthesis.getVoices().find(v => v.lang.includes('zh')) ||
-                               speechSynthesis.getVoices().find(v => v.lang.includes('CN'));
-        };
+    function showToast(message) {
+      elements.toast.textContent = message;
+      elements.toast.classList.add('show');
+      setTimeout(() => {
+        elements.toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerCircle(progress) {
+      const circumference = 326.73; // 2 * PI * 52
+      const offset = circumference * (1 - progress);
+      elements.timerProgress.style.strokeDashoffset = offset;
+      
+      if (progress <= 0.3) {
+        elements.timerProgress.classList.add('accent');
+      } else {
+        elements.timerProgress.classList.remove('accent');
       }
     }
 
-    // Speak text
-    function speak(text) {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'zh-CN';
-      utterance.rate = 0.8;
-      utterance.pitch = 1.1;
-      if (state.chineseVoice) {
-        utterance.voice = state.chineseVoice;
-      }
-      speechSynthesis.speak(utterance);
-      return utterance;
-    }
+    // ==================== Sample Words ====================
+    const sampleWords = [
+      '春天', '花朵', '小鸟', '蝴蝶', '青草',
+      '天空', '白云', '太阳', '月亮', '星星',
+      '河流', '高山', '森林', '小鹿', '兔子'
+    ];
 
-    // Image Preprocessing
-    function preprocessImage(img) {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      
-      // High resolution for better OCR
-      const scale = 2;
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      
-      // Get image data
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-      
-      // Convert to grayscale
-      const gray = new Uint8Array(canvas.width * canvas.height);
-      for (let i = 0; i < data.length; i += 4) {
-        const idx = i / 4;
-        gray[idx] = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-      }
-      
-      // Calculate Otsu's threshold
-      let min = 255, max = 0;
-      for (let i = 0; i < gray.length; i++) {
-        if (gray[i] < min) min = gray[i];
-        if (gray[i] > max) max = gray[i];
-      }
-      
-      // Otsu's binarization
-      const threshold = otsuThreshold(gray);
-      
-      // Apply binarization and contrast enhancement
-      const contrast = 1.5;
-      for (let i = 0; i < data.length; i += 4) {
-        const idx = i / 4;
-        let val = gray[idx];
-        
-        // Contrast enhancement
-        val = ((val - 128) * contrast) + 128;
-        val = Math.max(0, Math.min(255, val));
-        
-        // Binarization
-        val = val > threshold ? 255 : 0;
-        
-        data[i] = data[i + 1] = data[i + 2] = val;
-        data[i + 3] = 255;
-      }
-      
-      ctx.putImageData(imageData, 0, 0);
-      return canvas;
-    }
-
-    function otsuThreshold(gray) {
-      const hist = new Array(256).fill(0);
-      for (let i = 0; i < gray.length; i++) {
-        hist[gray[i]]++;
-      }
-      
-      const total = gray.length;
-      let sum = 0;
-      for (let i = 0; i < 256; i++) sum += i * hist[i];
-      
-      let sumB = 0, wB = 0, wF = 0;
-      let maxVar = 0, threshold = 0;
-      
-      for (let t = 0; t < 256; t++) {
-        wB += hist[t];
-        if (wB === 0) continue;
-        wF = total - wB;
-        if (wF === 0) break;
-        
-        sumB += t * hist[t];
-        const mB = sumB / wB;
-        const mF = (sum - sumB) / wF;
-        const variance = wB * wF * (mB - mF) * (mB - mF);
-        
-        if (variance > maxVar) {
-          maxVar = variance;
-          threshold = t;
-        }
-      }
-      
-      return threshold;
-    }
-
-    // OCR Process
-    async function processImage(file) {
-      showScreen('processing');
-      
-      // Show preview in edit screen
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        elements.previewImage.src = e.target.result;
-        elements.previewContainer.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-      
-      const img = new Image();
-      img.src = URL.createObjectURL(file);
-      
-      await new Promise(resolve => {
-        img.onload = resolve;
-      });
-      
-      // Preprocess image
-      elements.processingStatus.textContent = '预处理图像...';
-      elements.progressBar.style.width = '10%';
-      elements.progressText.textContent = '10%';
-      
-      const processedCanvas = preprocessImage(img);
-      
-      elements.processingStatus.textContent = '识别中...';
-      elements.progressBar.style.width = '20%';
-      elements.progressText.textContent = '20%';
-      
-      // OCR with Tesseract.js v5
-      const result = await Tesseract.recognize(processedCanvas, 'chi_sim', {
-        logger: (m) => {
-          if (m.status === 'recognizing text') {
-            const progress = Math.round(20 + m.progress * 75);
-            elements.progressBar.style.width = progress + '%';
-            elements.progressText.textContent = progress + '%';
-            elements.processingStatus.textContent = `识别文字... ${progress}%`;
-          }
-        },
-        tessedit_pageseg_mode: 6,
-        engineMode: 3
-      });
-      
-      elements.progressBar.style.width = '95%';
-      elements.progressText.textContent = '95%';
-      elements.processingStatus.textContent = '整理结果...';
-      
-      // Clean OCR results
-      const text = result.data.text;
-      const words = cleanOCRText(text);
-      
-      elements.progressBar.style.width = '100%';
-      elements.progressText.textContent = '100%';
-      
-      await new Promise(r => setTimeout(r, 300));
-      
-      state.words = words;
+    function useSampleWords() {
+      state.words = [...sampleWords];
       renderWords();
       showScreen('edit');
     }
 
-    function cleanOCRText(text) {
-      // Remove non-Chinese characters except common punctuation
-      let cleaned = text.replace(/[^\u4e00-\u9fa5\s,，。、；;：:!?！?…—\-]/g, ' ');
-      
-      // Split by whitespace and newlines
-      let words = cleaned.split(/[\s\n]+/);
-      
-      // Filter empty and single characters
-      words = words.filter(w => w.length >= 1 && w.length <= 10);
+    // ==================== Word Rendering ====================
+    function renderWords() {
+      elements.wordsContainer.innerHTML = '';
+      state.words.forEach((word, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'word-chip';
+        chip.innerHTML = `
+          <input type="text" class="edit-input" value="${word}" maxlength="10" data-index="${index}">
+          <button class="delete-btn" data-index="${index}">×</button>
+        `;
+        elements.wordsContainer.appendChild(chip);
+      });
+
+      // Event listeners for edit inputs
+      document.querySelectorAll('.edit-input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const index = parseInt(e.target.dataset.index);
+          state.words[index] = e.target.value.trim() || state.words[index];
+          e.target.value = state.words[index];
+        });
+      });
+
+      // Event listeners for delete buttons
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt(e.target.dataset.index);
+          state.words.splice(index, 1);
+          renderWords();
+        });
+      });
+
+      elements.wordsCount.textContent = `共 ${state.words.length} 个词语`;
+    }
+
+    function addWord(word) {
+      const trimmed = word.trim();
+      if (trimmed && !state.words.includes(trimmed)) {
+        state.words.push(trimmed);
+        renderWords();
+      }
+      elements.addWordInput.value = '';
+    }
+
+    // ==================== OCR Functions ====================
+    async function waitForDependencies() {
+      // Wait for OpenCV
+      while (typeof window.cv === 'undefined') {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      state.cv = window.cv;
+
+      // Wait for ONNX Runtime
+      while (typeof window.ort === 'undefined') {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      state.ort = window.ort;
+
+      // Wait for Paddle module
+      while (typeof window.Paddle === 'undefined') {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+
+    async function initPaddleOCR() {
+      if (state.isPaddleReady) return;
+
+      try {
+        await waitForDependencies();
+        
+        const assetsPath = "https://cdn.jsdelivr.net/npm/paddleocr-browser/dist/";
+        const res = await fetch(assetsPath + "ppocr_keys_v1.txt");
+        const dic = await res.text();
+        
+        await window.Paddle.init({
+          detPath: assetsPath + "ppocr_det.onnx",
+          recPath: assetsPath + "ppocr_rec.onnx",
+          dic: dic,
+          ort: state.ort,
+          node: false,
+          cv: state.cv
+        });
+        
+        state.isPaddleReady = true;
+      } catch (error) {
+        console.error('Failed to initialize PaddleOCR:', error);
+        throw error;
+      }
+    }
+
+    function processOCRResults(ocrResults) {
+      const chineseRegex = /[\u4e00-\u9fa5]+/g;
+      let words = [];
+
+      // Each OCR result item is typically one text line/region
+      // In a dictation list, each line is usually one word (2-4 chars)
+      for (const item of ocrResults) {
+        const text = (item.text || '').trim();
+        const matches = text.match(chineseRegex) || [];
+        for (const m of matches) {
+          if (m.length >= 2 && m.length <= 6) {
+            // Likely a single word/phrase — keep as-is
+            words.push(m);
+          } else if (m.length > 6) {
+            // Longer text — try splitting by common delimiters or 2-4 char chunks
+            // First try splitting by spaces/punctuation that were already stripped
+            // Fall back to 2-char chunks (most Chinese words are 2 chars)
+            for (let i = 0; i < m.length; i += 2) {
+              const chunk = m.slice(i, i + 2);
+              if (chunk.length === 2) {
+                words.push(chunk);
+              }
+            }
+          }
+          // Single char: skip (not typical for dictation words)
+        }
+      }
       
       // Remove duplicates while preserving order
-      const seen = new Set();
-      words = words.filter(w => {
-        if (seen.has(w)) return false;
-        seen.add(w);
-        return true;
-      });
+      words = [...new Set(words)];
       
       return words;
     }
 
-    // Render words
-    function renderWords() {
-      if (state.words.length === 0) {
-        elements.wordsContainer.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-state-icon">📭</div>
-            <div class="empty-state-text">没有识别到词语</div>
-          </div>
-        `;
-      } else {
-        elements.wordsContainer.innerHTML = state.words.map((word, i) => `
-          <div class="word-chip" data-index="${i}">
-            <input type="text" value="${word}" data-index="${i}" maxlength="10">
-            <button class="delete-btn" data-index="${i}">×</button>
-          </div>
-        `).join('');
+    async function processImage(imageSrc) {
+      showScreen('processing');
+      
+      try {
+        await initPaddleOCR();
+        
+        const result = await window.Paddle.ocr(imageSrc);
+        
+        if (!result || result.length === 0) {
+          showToast('没有检测到文字，请上传包含文字的图片');
+          showScreen('welcome');
+          return;
+        }
+        
+        const processedWords = processOCRResults(result);
+        
+        if (processedWords.length === 0) {
+          showToast('没有检测到文字，请上传包含文字的图片');
+          showScreen('welcome');
+          return;
+        }
+        
+        state.words = processedWords;
+        renderWords();
+        showScreen('edit');
+        
+      } catch (error) {
+        console.error('OCR Error:', error);
+        showToast('识别失败，请尝试更清晰的照片');
+        showScreen('welcome');
       }
-      elements.wordCountBadge.textContent = `${state.words.length} 个词语`;
     }
 
-    // Sample words for demo
-    function loadSampleWords() {
-      state.words = [
-        '春天', '夏天', '秋天', '冬天', '花园',
-        '小草', '花朵', '阳光', '月亮', '星星'
-      ];
-      elements.previewContainer.style.display = 'none';
-      renderWords();
-      showScreen('edit');
-    }
-
-    // Dictation functions
-    function startDictation() {
-      if (state.words.length === 0) {
-        alert('请先添加一些词语');
+    // ==================== Image Handling ====================
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('图片加载失败，请重试');
         return;
       }
-      state.currentIndex = 0;
-      state.isPlaying = true;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        elements.imagePreview.src = e.target.result;
+        elements.imagePreview.classList.add('visible');
+        processImage(e.target.result);
+      };
+      reader.onerror = () => {
+        showToast('图片加载失败，请重试');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== TTS Functions ====================
+    function getChineseVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      // Prefer female Chinese voice
+      return voices.find(v => v.lang.includes('zh') && /female|ting|xiaoxiao/i.test(v.name))
+        || voices.find(v => v.lang.includes('zh-CN'))
+        || voices.find(v => v.lang.includes('zh'))
+        || null;
+    }
+
+    function speakOnce(word) {
+      return new Promise((resolve) => {
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.8;
+        utterance.pitch = 1.1;
+        const voice = getChineseVoice();
+        if (voice) utterance.voice = voice;
+        utterance.onend = () => resolve();
+        utterance.onerror = () => resolve();
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    async function speakWord(word) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      // Speak first time
+      await speakOnce(word);
+      // Brief pause
+      await new Promise(r => setTimeout(r, 600));
+      // Speak second time
+      await speakOnce(word);
+    }
+
+    // ==================== Dictation Functions ====================
+    function startDictation() {
+      if (state.words.length === 0) {
+        showToast('请至少添加一个词语');
+        return;
+      }
+
+      state.currentWordIndex = 0;
       state.isPaused = false;
+      state.startTime = Date.now();
       showScreen('dictation');
       playCurrentWord();
     }
 
     function playCurrentWord() {
-      if (!state.isPlaying || state.isPaused || state.currentIndex >= state.words.length) {
-        if (state.currentIndex >= state.words.length) {
+      if (state.isPaused || state.currentWordIndex >= state.words.length) {
+        if (state.currentWordIndex >= state.words.length) {
           completeDictation();
         }
         return;
       }
+
+      const word = state.words[state.currentWordIndex];
+      elements.wordDisplay.textContent = word;
+      elements.dictationProgress.textContent = `第 ${state.currentWordIndex + 1} / ${state.words.length} 个`;
       
-      const word = state.words[state.currentIndex];
-      elements.dictationWord.textContent = word;
-      elements.dictationWord.style.animation = 'none';
-      setTimeout(() => elements.dictationWord.style.animation = 'fadeIn 0.5s ease', 10);
+      updateStatus('playing', '播放中');
       
-      elements.dictationProgressText.textContent = `${state.currentIndex + 1} / ${state.words.length}`;
-      elements.dictationProgressFill.style.width = `${((state.currentIndex + 1) / state.words.length) * 100}%`;
-      elements.dictationStatus.textContent = '正在朗读...';
-      elements.playPauseBtn.textContent = '⏸';
-      
-      speak(word);
-      
-      startCountdown(10);
+      speakWord(word).then(() => {
+        if (!state.isPaused && state.currentWordIndex < state.words.length) {
+          startCountdown();
+        }
+      });
     }
 
-    function startCountdown(seconds) {
-      let remaining = seconds;
-      elements.countdownNumber.textContent = remaining;
-      elements.countdownRing.style.strokeDashoffset = 0;
+    function startCountdown() {
+      state.countdown = 10;
+      elements.timerText.textContent = state.countdown;
+      updateTimerCircle(1);
+
+      clearInterval(state.timerInterval);
       
-      if (state.countdownInterval) {
-        clearInterval(state.countdownInterval);
-      }
-      
-      const circumference = 2 * Math.PI * 45;
-      elements.countdownRing.style.strokeDasharray = circumference;
-      
-      state.countdownInterval = setInterval(() => {
+      state.timerInterval = setInterval(() => {
         if (state.isPaused) return;
-        
-        remaining--;
-        elements.countdownNumber.textContent = remaining;
-        elements.countdownRing.style.strokeDashoffset = ((seconds - remaining) / seconds) * circumference;
-        
-        if (remaining <= 0) {
-          clearInterval(state.countdownInterval);
-          state.currentIndex++;
+
+        state.countdown--;
+        elements.timerText.textContent = Math.max(0, state.countdown);
+        updateTimerCircle(state.countdown / 10);
+
+        if (state.countdown <= 0) {
+          clearInterval(state.timerInterval);
+          state.currentWordIndex++;
           playCurrentWord();
         }
       }, 1000);
     }
 
-    function togglePause() {
+    function pauseResume() {
       state.isPaused = !state.isPaused;
       
       if (state.isPaused) {
-        elements.playPauseBtn.textContent = '▶';
-        elements.dictationStatus.textContent = '已暂停';
-        speechSynthesis.cancel();
-        if (state.countdownInterval) clearInterval(state.countdownInterval);
+        updateStatus('paused', '已暂停');
+        elements.pauseResumeBtn.innerHTML = '▶️ 继续';
+        clearInterval(state.timerInterval);
+        window.speechSynthesis.cancel();
       } else {
-        elements.playPauseBtn.textContent = '⏸';
-        elements.dictationStatus.textContent = '继续中...';
-        speak(state.words[state.currentIndex]);
-        startCountdown(parseInt(elements.countdownNumber.textContent));
+        updateStatus('playing', '播放中');
+        elements.pauseResumeBtn.innerHTML = '⏸️ 暂停';
+        // If there's remaining countdown time, resume from there
+        if (state.countdown > 0) {
+          resumeCountdown();
+        } else {
+          speakWord(state.words[state.currentWordIndex]).then(() => {
+            if (!state.isPaused) {
+              startCountdown();
+            }
+          });
+        }
       }
     }
 
-    function restartDictation() {
-      speechSynthesis.cancel();
-      if (state.countdownInterval) clearInterval(state.countdownInterval);
-      state.currentIndex = 0;
-      state.isPlaying = true;
-      state.isPaused = false;
-      playCurrentWord();
+    function resumeCountdown() {
+      clearInterval(state.timerInterval);
+      elements.timerText.textContent = state.countdown;
+      updateTimerCircle(state.countdown / 10);
+
+      state.timerInterval = setInterval(() => {
+        if (state.isPaused) return;
+        state.countdown--;
+        elements.timerText.textContent = Math.max(0, state.countdown);
+        updateTimerCircle(state.countdown / 10);
+        if (state.countdown <= 0) {
+          clearInterval(state.timerInterval);
+          state.currentWordIndex++;
+          playCurrentWord();
+        }
+      }, 1000);
     }
 
-    function speakCurrentWord() {
-      speak(state.words[state.currentIndex]);
+    function repeatWord() {
+      if (state.isPaused) return;
+      clearInterval(state.timerInterval);
+      speakWord(state.words[state.currentWordIndex]).then(() => {
+        if (!state.isPaused) {
+          startCountdown();
+        }
+      });
+    }
+
+    function skipWord() {
+      clearInterval(state.timerInterval);
+      state.currentWordIndex++;
+      if (state.currentWordIndex >= state.words.length) {
+        completeDictation();
+      } else {
+        playCurrentWord();
+      }
+    }
+
+    function endDictation() {
+      clearInterval(state.timerInterval);
+      window.speechSynthesis.cancel();
+      completeDictation();
+    }
+
+    function updateStatus(type, text) {
+      elements.statusBadge.className = `status-badge ${type}`;
+      elements.statusText.textContent = text;
     }
 
     function completeDictation() {
-      speechSynthesis.cancel();
-      if (state.countdownInterval) clearInterval(state.countdownInterval);
-      elements.completionStats.textContent = `共 ${state.words.length} 个词语`;
-      showScreen('completion');
+      clearInterval(state.timerInterval);
+      window.speechSynthesis.cancel();
+
+      const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+      
+      elements.totalWords.textContent = state.words.length;
+      elements.timeSpent.textContent = formatTime(elapsed);
+      
+      showScreen('complete');
     }
 
-    // Event Listeners
-    elements.uploadArea.addEventListener('click', () => elements.fileInput.click());
-    
-    elements.fileInput.addEventListener('change', (e) => {
-      if (e.target.files[0]) {
-        processImage(e.target.files[0]);
-      }
+    // ==================== Event Listeners ====================
+    elements.uploadArea.addEventListener('click', () => {
+      elements.fileInput.click();
     });
 
-    elements.sampleBtn.addEventListener('click', loadSampleWords);
+    elements.uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      elements.uploadArea.classList.add('dragover');
+    });
+
+    elements.uploadArea.addEventListener('dragleave', () => {
+      elements.uploadArea.classList.remove('dragover');
+    });
+
+    elements.uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      elements.uploadArea.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) handleImageFile(file);
+    });
+
+    elements.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) handleImageFile(file);
+    });
+
+    elements.sampleWordsBtn.addEventListener('click', useSampleWords);
 
     elements.addWordBtn.addEventListener('click', () => {
-      const word = elements.addWordInput.value.trim();
-      if (word && word.length <= 10) {
-        // Only add Chinese characters
-        const chineseWord = word.match(/[\u4e00-\u9fa5]+/g);
-        if (chineseWord) {
-          state.words.push(chineseWord.join(''));
-          renderWords();
-        }
-        elements.addWordInput.value = '';
-      }
+      addWord(elements.addWordInput.value);
     });
 
     elements.addWordInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
-        elements.addWordBtn.click();
+        addWord(elements.addWordInput.value);
       }
-    });
-
-    elements.wordsContainer.addEventListener('click', (e) => {
-      const deleteBtn = e.target.closest('.delete-btn');
-      if (deleteBtn) {
-        const index = parseInt(deleteBtn.dataset.index);
-        state.words.splice(index, 1);
-        renderWords();
-      }
-    });
-
-    elements.wordsContainer.addEventListener('input', (e) => {
-      if (e.target.tagName === 'INPUT') {
-        const index = parseInt(e.target.dataset.index);
-        const value = e.target.value.trim();
-        if (value) {
-          const chineseValue = value.match(/[\u4e00-\u9fa5]+/g);
-          state.words[index] = chineseValue ? chineseValue.join('').slice(0, 10) : value.slice(0, 10);
-          e.target.value = state.words[index];
-        }
-      }
-    });
-
-    elements.backToUploadBtn.addEventListener('click', () => {
-      showScreen('welcome');
     });
 
     elements.startDictationBtn.addEventListener('click', startDictation);
 
-    elements.dictationBackBtn.addEventListener('click', () => {
-      speechSynthesis.cancel();
-      if (state.countdownInterval) clearInterval(state.countdownInterval);
-      state.isPlaying = false;
-      showScreen('edit');
+    elements.backToUploadBtn.addEventListener('click', () => {
+      elements.imagePreview.classList.remove('visible');
+      showScreen('welcome');
     });
 
-    elements.playPauseBtn.addEventListener('click', togglePause);
-    elements.restartBtn.addEventListener('click', restartDictation);
-    elements.speakBtn.addEventListener('click', speakCurrentWord);
+    elements.pauseResumeBtn.addEventListener('click', pauseResume);
+    elements.repeatBtn.addEventListener('click', repeatWord);
+    elements.skipBtn.addEventListener('click', skipWord);
+    elements.endDictationBtn.addEventListener('click', endDictation);
 
     elements.restartDictationBtn.addEventListener('click', () => {
-      restartDictation();
-      showScreen('dictation');
+      startDictation();
     });
 
     elements.editWordsBtn.addEventListener('click', () => {
       showScreen('edit');
     });
 
-    elements.newImageBtn.addEventListener('click', () => {
+    elements.newUploadBtn.addEventListener('click', () => {
+      elements.imagePreview.classList.remove('visible');
+      elements.fileInput.value = '';
       showScreen('welcome');
     });
 
-    // Initialize
-    initVoice();
+    // Preload voices for TTS
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
   </script>
 </body>
 </html>
